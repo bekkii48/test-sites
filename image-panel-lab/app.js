@@ -30,3 +30,5 @@ function renderSmall(){const host=$('#small-cases');host.replaceChildren();const
 $('#small-axis').onchange=renderSmall;renderSmall();
 const probe=card($('#probe-card'),'Ручной CSS-размер',asset(960,640),308,212);const probeImage=probe.querySelector('img');
 $('#probe-apply').onclick=()=>{const w=Number($('#probe-w').value),h=Number($('#probe-h').value);if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1000||h>1000){$('#probe-status').textContent='Введите целые размеры от 1 до 1000 px.';return}probeImage.width=w;probeImage.height=h;probe.querySelector('h3').textContent=`Ручной CSS-размер: ${w} × ${h}`;$('#probe-status').textContent='Размер применён. Уберите курсор с картинки и наведите снова.';refresh()};
+
+watch($('#transparency-image'),$('#transparency-metrics'));
