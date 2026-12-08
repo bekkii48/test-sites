@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Copyright 2026 Yandex LLC. All rights reserved. -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка API умной строки</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #17233c;
+      background: #edf2f8;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+
+    body { margin: 0; }
+    main { max-width: 42rem; margin: auto; padding: 3rem 1rem; }
+    h1 { margin: 0.4rem 0 0.75rem; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; }
+    a { color: #174ab2; }
+    p { margin: 0 0 1rem; }
+    section { padding: 1.25rem; background: white; border: 1px solid #ccd7e5; border-radius: 0.8rem; }
+    code { overflow-wrap: anywhere; }
+    button {
+      border: 0;
+      border-radius: 0.5rem;
+      background: #174ab2;
+      color: white;
+      padding: 0.65rem 1rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid #17233c; outline-offset: 3px; }
+    output { display: block; min-height: 3.2em; margin-top: 0.75rem; }
+    dl { margin-bottom: 0; }
+    dt { font-weight: 650; }
+    dd { margin: 0 0 0.65rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Проверка API умной строки</h1>
+    <p>Откройте страницу в десктопном Яндекс Браузере на тестовом HTTPS-хосте с разрешением на вызов API.</p>
+    <section aria-label="Вызов API">
+      <p>Откройте DevTools → Console, запомните адрес в умной строке и нажмите кнопку.</p>
+      <p><code>yandex.publicFeature.addOverrideHostEntries([])</code></p>
+      <button id="run" type="button">Вызвать API</button>
+      <output id="status" role="status">Ожидает запуска.</output>
+    </section>
+    <dl>
+      <dt><code>This function is disabled</code></dt>
+      <dd>Ожидаемая ошибка. Убедитесь, что адрес в умной строке остался прежним.</dd>
+      <dt><code>Access to this function is forbidden</code> или метод отсутствует</dt>
+      <dd>Вызов не дошёл до обработчика. Проверьте доступ тестовой страницы к API.</dd>
+    </dl>
+  </main>
+  <script>
+    const statusOutput = document.getElementById('status');
+
+    document.getElementById('run').addEventListener('click', () => {
+      const publicFeature = window.yandex?.publicFeature;
+      if (typeof publicFeature?.addOverrideHostEntries !== 'function') {
+        statusOutput.textContent = 'Метод недоступен в этом контексте. Для проверки откройте страницу на разрешённом HTTPS-хосте.';
+        return;
+      }
+
+      try {
+        publicFeature.addOverrideHostEntries([]);
+        statusOutput.textContent = 'Вызов отправлен. Проверьте ответ в Console и сравните адрес в умной строке.';
+      } catch (error) {
+        statusOutput.textContent = `Ошибка при вызове. Проверьте Console. ${error.message}`;
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
