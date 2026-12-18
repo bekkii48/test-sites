@@ -1,3 +1,81 @@
+---
+layout: null
+# Optional display names. Unlisted pages use their filenames.
+labels:
+  "Input=password/Passman.html": "Passman"
+  "Input=password/PassmanGenerator2.html": "Генератор паролей"
+  "Input=password/Passman_autocomplete.html": "Автозаполнение пароля"
+  "Input=password/testform_notapassword.html": "Текстовое поле passwd"
+  "Input=FullName/Autofill.html": "Autofill"
+  "Input=FullName/dbrd.html": "ФИО, телефон и почта"
+  "Input=paymants/Cards.html": "Cards"
+  "Input=paymants/Acquiring_RSB.html": "Эквайринг РСБ"
+  "Input=paymants/Gospay.html": "Gospay"
+  "kazan.html": "Поездка в Казань"
+  "Titlebig.html": "Очень длинный title"
+  "omnibox-api-check.html": "API тбара"
+  "success.html": "Успешная отправка формы"
+  "image-panel-lab/index.html": "Image Panel Lab"
+  "image-panel-lab/frame.html": "Картинка во фрейме"
+  "Fullvideo/fs_perm.html": "Полный экран и разрешения"
+  "permission/captured_surface_control.html": "Прокрутка и масштаб вкладки"
+  "OTP/Other/Alfachangepass.html": "Альфа · Смена пароля"
+  "OTP/Other/Sbersmsconf.html": "Сбер · Подтверждение по SMS"
+  "OTP/Other/sms.html": "SMS"
+---
+{% comment %}
+  GitHub Pages builds the catalog from the published tree on each deploy.
+  Keep standalone fixtures unchanged, including those without front matter.
+{% endcomment %}
+{% assign files = site.static_files | map: "path" %}
+{% assign pages = site.html_pages | map: "url" %}
+{% assign paths = files | concat: pages | uniq | sort_natural %}
+{% assign total = 6 %}
+{% assign passwords = '' %}
+{% assign contacts = '' %}
+{% assign payments = '' %}
+{% assign browser = '' %}
+{% assign images = '' %}
+{% assign permissions = '' %}
+{% assign otp_password = '' %}
+{% assign otp_text = '' %}
+{% assign otp_other = '' %}
+{% assign other = '' %}
+{% for path in paths %}
+  {% assign first = path | slice: 0 %}
+  {% assign relative = path %}
+  {% if first == '/' %}{% assign relative = path | remove_first: '/' %}{% endif %}
+  {% assign extension = relative | split: '.' | last | downcase %}
+  {% assign last = relative | slice: -1 %}
+  {% if relative == '' or relative == 'index.html' %}{% continue %}{% endif %}
+  {% unless extension == 'html' or extension == 'htm' or last == '/' %}{% continue %}{% endunless %}
+  {% assign parts = relative | split: '/' %}
+  {% assign label = page.labels[relative] %}
+  {% unless label %}
+    {% assign label = parts | last | replace: '.html', '' | replace: '.htm', '' %}
+    {% if label == '' or label == 'index' %}{% assign label = relative %}{% endif %}
+    {% if parts.size > 1 and parts[0] != 'OTP' %}{% assign label = relative %}{% endif %}
+  {% endunless %}
+  {% assign href = relative | url_encode | replace: '+', '%20' | replace: '%2F', '/' | replace: '%3D', '=' %}
+  {% capture button %}<a href="./{{ href }}" title="{{ relative | escape }}">{{ label | escape }}</a>{% endcapture %}
+  {% assign total = total | plus: 1 %}
+  {% case parts[0] %}
+    {% when 'Input=password' %}{% assign passwords = passwords | append: button %}
+    {% when 'Input=FullName' %}{% assign contacts = contacts | append: button %}
+    {% when 'Input=paymants' %}{% assign payments = payments | append: button %}
+    {% when 'image-panel-lab' %}{% assign images = images | append: button %}
+    {% when 'permission', 'Fullvideo' %}{% assign permissions = permissions | append: button %}
+    {% when 'OTP' %}
+      {% case parts[1] %}
+        {% when 'Type=password' %}{% assign otp_password = otp_password | append: button %}
+        {% when 'Type=text' %}{% assign otp_text = otp_text | append: button %}
+        {% else %}{% assign otp_other = otp_other | append: button %}
+      {% endcase %}
+    {% else %}
+      {% if parts.size == 1 %}{% assign browser = browser | append: button %}
+      {% else %}{% assign other = other | append: button %}{% endif %}
+  {% endcase %}
+{% endfor %}
 <!doctype html>
 <html lang="ru">
 <head>
@@ -49,7 +127,7 @@
         <path fill="#fff5ec" d="M10 30q12-1 18 10 6-11 18-10L28 47z"/>
         <path stroke="#271e43" stroke-width="4" stroke-linecap="round" d="M19 28h0M37 28h0M26 41h4"/>
       </svg>
-      <div><h1>Тестовые сайты</h1><output aria-live="polite">39 страниц</output></div>
+      <div><h1>Тестовые сайты</h1><output aria-live="polite">{{ total }} страниц</output></div>
     </div>
     <label hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
@@ -65,70 +143,56 @@
         <a href="https://bekkii48.github.io/pages/translate-ru.html?v=1">RU · По дороге к маяку</a>
       </div>
     </section>
+    <section class="wide">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M7 11l-3 3a5 5 0 0 0 7 7l3-3M17 13l3-3a5 5 0 0 0-7-7l-3 3"/></svg>Длина URL и title · Заголовки страниц</h2>
+      <div class="row">
+        <a href="https://bekkii48.github.io/qa-suggest/">Короткий URL · длинный title</a>
+        <a href="https://bekkii48.github.io/qa-suggest/ll-long-title-and-long-address-example-page-for-checking-how-the-browser-arranges-two-long-text-values-in-the-address-bar-suggestion-when-both-need-truncation.html">Длинный URL · длинный title</a>
+        <a href="https://bekkii48.github.io/qa-suggest/ls-short-title-and-long-address-example-page-for-checking-how-the-browser-caps-the-width-of-a-long-address-when-the-page-title-uses-very-little-space.html">Длинный URL · короткий title</a>
+      </div>
+    </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5a5 5 0 1 1-3 9L5 20H2v-3l6-6a5 5 0 0 1 6-6M16 8h.1"/></svg>Пароли</h2>
-        <a href="Input=password/Passman.html">Passman</a>
-        <a href="Input=password/PassmanGenerator2.html">Генератор паролей</a>
-        <a href="Input=password/Passman_autocomplete.html">Автозаполнение пароля</a>
-        <a href="Input=password/testform_notapassword.html">Текстовое поле passwd</a>
+      {{ passwords }}
     </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 20a8 7 0 0 1 16 0"/></svg>Личные данные</h2>
-        <a href="Input=FullName/Autofill.html">Autofill</a>
-        <a href="Input=FullName/dbrd.html">ФИО, телефон и почта</a>
+      {{ contacts }}
     </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M6 15h4"/></svg>Платежи</h2>
-        <a href="Input=paymants/Cards.html">Cards</a>
-        <a href="Input=paymants/Acquiring_RSB.html">Эквайринг РСБ</a>
-        <a href="Input=paymants/Gospay.html">Gospay</a>
+      {{ payments }}
     </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2zM2 9h20M6 6.5h.1M9 6.5h.1"/></svg>Страницы и браузер</h2>
-        <a href="kazan.html">Поездка в Казань</a>
-        <a href="Titlebig.html">Длинный заголовок</a>
-        <a href="omnibox-api-check.html">API тбара</a>
-        <a href="success.html">Успешная отправка формы</a>
+      {{ browser }}
     </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M17 7h.1"/></svg>Изображения</h2>
-        <a href="image-panel-lab/index.html">Image Panel Lab</a>
-        <a href="image-panel-lab/frame.html">Картинка во фрейме</a>
+      {{ images }}
     </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5"/></svg>Разрешения</h2>
-        <a href="Fullvideo/fs_perm.html">Полный экран и разрешения</a>
-        <a href="permission/captured_surface_control.html">Прокрутка и масштаб вкладки</a>
+      {{ permissions }}
     </section>
+    {% unless other == empty %}
+    <section class="wide">
+      <h2>Другие страницы</h2>
+      <div class="row">{{ other }}</div>
+    </section>
+    {% endunless %}
     <section class="wide">
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L6 21M18 3l-3 18M3 9h18M2 15h18"/></svg>Одноразовые коды</h2>
       <div class="row"><h3>Type=password</h3>
-        <a href="OTP/Type=password/ONE_TIME_CODE.html">ONE_TIME_CODE</a>
-        <a href="OTP/Type=password/OTP-2.html">OTP-2</a>
-        <a href="OTP/Type=password/OTP-3.html">OTP-3</a>
-        <a href="OTP/Type=password/OTP-4.html">OTP-4</a>
-        <a href="OTP/Type=password/OTP-5.html">OTP-5</a>
-        <a href="OTP/Type=password/OTP-6.html">OTP-6</a>
-        <a href="OTP/Type=password/OTP-7.html">OTP-7</a>
-        <a href="OTP/Type=password/OTP-8.html">OTP-8</a>
+        {{ otp_password }}
       </div>
       <div class="row"><h3>Type=text</h3>
-        <a href="OTP/Type=text/OTP-1.html">OTP-1</a>
-        <a href="OTP/Type=text/OTP-9.html">OTP-9</a>
-        <a href="OTP/Type=text/OTP-10.html">OTP-10</a>
-        <a href="OTP/Type=text/OTP-11.html">OTP-11</a>
-        <a href="OTP/Type=text/OTP-12.html">OTP-12</a>
-        <a href="OTP/Type=text/OTP-13.html">OTP-13</a>
-        <a href="OTP/Type=text/OTP-14.html">OTP-14</a>
-        <a href="OTP/Type=text/OTP-15.html">OTP-15</a>
+        {{ otp_text }}
       </div>
       <div class="row"><h3>Другие формы</h3>
-        <a href="OTP/Other/Alfachangepass.html">Альфа · Смена пароля</a>
-        <a href="OTP/Other/Sbersmsconf.html">Сбер · Подтверждение по SMS</a>
-        <a href="OTP/Other/sms.html">SMS</a>
+        {{ otp_other }}
       </div>
-    </section>
-  </nav>
+    </section>  </nav>
   <p hidden>Ничего не найдено. Попробуйте другое название или имя файла.</p>
 </main>
 <script>
@@ -136,17 +200,25 @@
   const links = [...document.querySelectorAll('nav a')];
   const groups = document.querySelectorAll('section, .row');
   const output = document.querySelector('output');
+  const plural = new Intl.PluralRules('ru');
+  const forms = {one: 'страница', few: 'страницы', many: 'страниц', other: 'страницы'};
+  for (const row of document.querySelectorAll('.row')) {
+    if (!row.querySelector('h3')) continue;
+    const buttons = [...row.querySelectorAll('a')];
+    buttons.sort((a,b) => a.textContent.localeCompare(b.textContent, 'ru', {numeric:true}));
+    row.append(...buttons);
+  }
   function filterPages() {
     const terms = search.value.toLowerCase().trim().split(/\s+/);
     let count = 0;
     for (const link of links) {
       const heading = link.closest('section').querySelector('h2').textContent;
-      const keywords = [heading, link.textContent, link.getAttribute('href')].join(' ').toLowerCase();
+      const keywords = [heading, link.textContent, link.title, link.getAttribute('href')].join(' ').toLowerCase();
       link.hidden = !terms.every(term => keywords.includes(term));
       if (!link.hidden) count++;
     }
     for (const group of groups) group.hidden = !group.querySelector('a:not([hidden])');
-    output.textContent = count === links.length ? count + ' страниц' : 'Найдено ' + count + ' из ' + links.length;
+    output.textContent = count === links.length ? count + ' ' + forms[plural.select(count)] : 'Найдено ' + count + ' из ' + links.length;
     document.querySelector('main > p').hidden = count !== 0;
   }
   search.parentElement.hidden = false;
